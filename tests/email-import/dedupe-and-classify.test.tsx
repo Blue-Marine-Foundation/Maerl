@@ -22,7 +22,7 @@ describe('dedupeKey', () => {
     expect(dedupeKey({ ...base, ...change })).not.toBe(dedupeKey(base));
   });
 
-  test('a missing project differs from project 0 style values', () => {
+  test('a missing project gives a different key from a real one', () => {
     expect(dedupeKey({ ...base, project_id: null })).not.toBe(dedupeKey(base));
   });
 });
