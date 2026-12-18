@@ -22,9 +22,9 @@ export async function POST(request: Request) {
   try {
     // A row keeps its project and indicator only if they exist and an update can use them.
     const knownProjects = new Set((await listProjects(supabase)).map((p) => p.id));
-    const projectIds = [
-      ...new Set(rows.flatMap((r) => (r.project_id && r.indicator && knownProjects.has(r.project_id) ? [r.project_id] : []))),
-    ];
+    const projectIds = Array.from(
+      new Set(rows.flatMap((r) => (r.project_id && r.indicator && knownProjects.has(r.project_id) ? [r.project_id] : []))),
+    );
     const catalogues = new Map(
       await Promise.all(projectIds.map(async (id) => [id, await listIndicators(supabase, id)] as const)),
     );
