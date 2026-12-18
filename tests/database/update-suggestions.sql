@@ -1,6 +1,21 @@
 -- Fixture users: ...01 Admin, ...03 Super Admin.
 -- Each block runs in one transaction that is rolled back.
 BEGIN;
+-- Production has a legacy trigger on public.updates that references unqualified
+-- "updates" and has no search_path of its own. Accepting must work with it active.
+CREATE FUNCTION public.legacy_unqualified_updates_trigger() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE total bigint;
+BEGIN
+  SELECT count(*) INTO total FROM updates WHERE project_id = NEW.project_id;
+  RETURN NEW;
+END;
+$$;
+CREATE TRIGGER legacy_unqualified_updates_after_write
+  AFTER INSERT OR UPDATE ON public.updates
+  FOR EACH ROW EXECUTE FUNCTION public.legacy_unqualified_updates_trigger();
+GRANT EXECUTE ON FUNCTION public.legacy_unqualified_updates_trigger() TO authenticated;
+
 INSERT INTO public.update_suggestions (dedupe_key, kind, description, value, date, source_sentence, source_link, project_id, outcome_measurable_id)
 VALUES ('a', 'Result', 'Two MPAs designated', 2, '2026-09-01', 'Two MPAs were designated.', 'https://example.org/note', 1, 1),
        ('b', 'Milestone', 'Consultation opened', NULL, '2026-09-02', 'A consultation opened.', NULL, 1, 1),

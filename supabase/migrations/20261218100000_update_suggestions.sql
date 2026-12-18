@@ -49,8 +49,10 @@ GRANT SELECT, UPDATE ON public.update_suggestions TO authenticated;
 -- Accepts pending suggestions as Updates in one transaction. Runs with the
 -- caller's rights, so Update RLS and the review trigger still apply. Rows that
 -- are no longer pending are skipped, which makes a repeat call a no-op.
+-- public stays on search_path because a legacy trigger on public.updates
+-- references unqualified table names, as in 20261126141000.
 CREATE FUNCTION public.accept_update_suggestions(suggestion_ids bigint[]) RETURNS bigint
-LANGUAGE plpgsql SECURITY INVOKER SET search_path = '' AS $$
+LANGUAGE plpgsql SECURITY INVOKER SET search_path = public AS $$
 DECLARE
   suggestion public.update_suggestions;
   new_update_id bigint;
