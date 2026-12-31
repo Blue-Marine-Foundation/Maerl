@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import AdminUpdateFilters, {
   FilterType,
 } from '@/components/admin/admin-update-filters';
@@ -123,7 +124,12 @@ export default function AdminPage() {
     <div className='space-y-2'>
       <div className='flex items-center justify-between'>
         <h2 className='text-xl font-semibold'>Admin: manage updates</h2>
-        <SetDateRange />
+        <div className='flex items-center gap-4'>
+          <Link href='/admin/email-import' className='text-sm underline'>
+            Email import
+          </Link>
+          <SetDateRange />
+        </div>
       </div>
 
       <div className='sticky top-0 z-20 bg-background pb-4 pt-2'>
